@@ -2,53 +2,64 @@ import React, { useState, useEffect } from 'react';
 import profile from './img/profile.jpg';
 import LHP from './img/LHP-10.png';
 import LS from './img/Comp-1_2.gif';
-import Mountain from './img/1K3A3621.jpg';
-import Mountain1 from './img/1K3A2741.jpg';
-import Mountain2 from './img/1K3A5224-3.jpg';
-import Mountain3 from './img/1K3A6525.jpg';
-import Mountain4 from './img/1K3A6474.jpg';
-import Mountain5 from './img/1K3A6385-2.jpg';
-import Mountain6 from './img/1K3A5203-17.jpg';
+import Mountain from './img/1K3A3621.webp';
+import Mountain1 from './img/1K3A8814-5-2.webp';
+import Mountain2 from './img/1K3A5330.webp'
+import Aquascape1 from './img/1K3A4756.webp';
+import Aquascape2 from './img/1K3A7172-13.webp';
+
 
 import './App.css';
-
+ 
 // ─── Sidebar ──────────────────────────────────────────────────────────────────
+const CATEGORIES = ['Photography', 'Botanical Practice'];
+ 
+// Add more names here to get more subheaders under Photography
+const SUBSECTIONS = ['General','IAPLC'];
+ 
 const LINKS = [
-  { id: 'work', label: 'Work' },
   { id: 'about', label: 'About' },
   { id: 'contact', label: 'Contact' },
 ];
-
+ 
 const sidebarStyles = `
   .sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: 220px; z-index: 50;
     padding: 40px 24px; background: #fff; border-right: 1px solid #eee;
     display: flex; flex-direction: column; gap: 48px; font-family: 'Poppins', sans-serif; }
   .sidebar__logo { font-family: 'Playfair Display', Georgia, serif; font-size: 24px;
-    font-weight: 500; color: #111; text-decoration: none; }
+    font-weight: 500; color: #111; text-decoration: none; text-align: left;
+    background: none; border: none; cursor: pointer; }
   .sidebar__links { display: flex; flex-direction: column; gap: 8px; list-style: none; }
   .sidebar__link { display: block; padding: 8px 16px; border-radius: 999px; font-size: 14px;
-    font-weight: 500; color: #666; text-decoration: none; transition: all 0.2s ease; }
+    font-weight: 500; color: #666; text-decoration: none; transition: all 0.2s ease;
+    width: 100%; text-align: left; background: none; border: none; cursor: pointer;
+    font-family: inherit; }
   .sidebar__link:hover { color: #111; background: #f0efec; }
   .sidebar__link.active { color: #fff; background: #111; }
+  .sidebar__sublinks { list-style: none; margin-top: 4px; padding-left: 16px; }
+  .sidebar__sublink { background: none; border: none; cursor: pointer; font-family: inherit;
+    font-size: 13px; color: #888; padding: 6px 16px; }
+  .sidebar__sublink:hover, .sidebar__sublink.active { color: #111; }
+  .sidebar__sublink.active { font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
   .page-content { margin-left: 220px; }
-
+ 
   @media (max-width: 768px) {
     .sidebar { bottom: auto; right: 0; width: auto; padding: 12px 16px; flex-direction: row;
       flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
       border-right: none; border-bottom: 1px solid #eee; }
     .sidebar__logo { font-size: 20px; }
-    .sidebar__links { flex-direction: row; gap: 4px; }
+    .sidebar__links { flex-direction: row; flex-wrap: wrap; gap: 4px; }
     .sidebar__link { padding: 6px 12px; }
-    .page-content { margin-left: 0; padding-top: 64px; }
+    .page-content { margin-left: 0; padding-top: 150px; }
   }
 `;
-
-const Sidebar = () => {
-  const [active, setActive] = useState('work');
-
+ 
+const Sidebar = ({ category, onSelect, album, onSelectAlbum }) => {
+  const [active, setActive] = useState('gallery');
+ 
   useEffect(() => {
     const handleScroll = () => {
-      let current = 'work';
+      let current = 'gallery';
       LINKS.forEach(({ id }) => {
         const el = document.getElementById(id);
         if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.4) {
@@ -60,17 +71,54 @@ const Sidebar = () => {
       if (atBottom && window.scrollY > 0) current = 'contact';
       setActive(current);
     };
-
+ 
     handleScroll();
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
-
+ 
+  const selectCategory = (name) => {
+    onSelect(name);
+    onSelectAlbum(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+ 
+  const selectAlbum = (name) => {
+    onSelectAlbum(name);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+ 
   return (
     <nav className="sidebar">
       <style>{sidebarStyles}</style>
-      <a href="#work" className="sidebar__logo">Jerome Lee</a>
+      <button className="sidebar__logo" onClick={() => selectCategory('Design')}>
+        Jerome Lee
+      </button>
       <ul className="sidebar__links">
+        {CATEGORIES.map((name) => (
+          <li key={name}>
+            <button
+              className={`sidebar__link${active === 'gallery' && category === name ? ' active' : ''}`}
+              onClick={() => selectCategory(name)}
+            >
+              {name}
+            </button>
+            {name === 'Photography' && category === 'Photography' && (
+              <ul className="sidebar__sublinks">
+                {SUBSECTIONS.map((sub) => (
+                  <li key={sub}>
+                    <button
+                      className={`sidebar__sublink${album === sub ? ' active' : ''}`}
+                      onClick={() => selectAlbum(sub)}
+                    >
+                      {sub}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </li>
+        ))}
         {LINKS.map(({ id, label }) => (
           <li key={id}>
             <a href={`#${id}`} className={`sidebar__link${active === id ? ' active' : ''}`}>
@@ -82,7 +130,7 @@ const Sidebar = () => {
     </nav>
   );
 };
-
+ 
 // ─── ProjectCard ──────────────────────────────────────────────────────────────
 const ProjectCard = ({ project }) => (
   <a
@@ -104,15 +152,14 @@ const ProjectCard = ({ project }) => (
     </div>
   </a>
 );
-
+ 
 // ─── PhotographyGrid ─────────────────────────────────────────────────────────
 const photoStyles = `
-  .masonry { max-width: 1200px; margin: 0 auto; padding: 0 32px; display: grid;
-    grid-template-columns: repeat(3, 1fr); grid-auto-rows: 220px; gap: 16px; }
-  .masonry__item { border-radius: 12px; overflow: hidden; position: relative;
-    cursor: pointer; background: #f0efec; }
-  .masonry__item--tall { grid-row: span 2; }
-  .masonry__item img { width: 100%; height: 100%; object-fit: cover; display: block;
+  .masonry { max-width: 1200px; margin: 0 auto; padding: 0 32px;
+    columns: 3; column-gap: 16px; }
+  .masonry__item { break-inside: avoid; margin-bottom: 16px; border-radius: 12px;
+    overflow: hidden; position: relative; cursor: pointer; background: #f0efec; }
+  .masonry__item img { width: 100%; height: auto; display: block;
     transition: transform 0.55s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
   .masonry__item:hover img { transform: scale(1.04); }
   .masonry__overlay { position: absolute; inset: 0;
@@ -125,33 +172,32 @@ const photoStyles = `
     font-weight: 500; line-height: 1.3; margin: 0 0 2px; }
   .masonry__caption-location { font-family: 'Poppins', sans-serif; font-size: 11px;
     font-weight: 400; opacity: 0.75; margin: 0; }
-  .masonry__placeholder { width: 100%; height: 100%;
-    background: linear-gradient(135deg, #e8e5e0 0%, #d8d4ce 100%); display: flex;
-    align-items: center; justify-content: center; font-family: 'Poppins', sans-serif;
-    font-size: 12px; color: #aaa; }
 
-  @media (max-width: 900px) { .masonry { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 560px) {
-    .masonry { grid-template-columns: 1fr; }
-    .masonry__item--tall { grid-row: span 1; }
-  }
+  @media (max-width: 900px) { .masonry { columns: 2; } }
+  @media (max-width: 560px) { .masonry { columns: 1; } }
 `;
-
+ 
+// To put a photo under a subheader, add album: 'IAPLC' to it
 const photos = [
-  { id: 1, src: Mountain,  title: 'Boat',         location: 'Japan',                  span: 2 },
-  { id: 2, src: Mountain1, title: 'Rose',         location: '1.2816° N, 103.8636° E', span: 2 },
-  { id: 3, src: Mountain3, title: 'Everfresh',    location: 'Home',                   span: 1 },
-  { id: 4, src: Mountain4, title: 'Everfresh',    location: 'Home',                   span: 1 },
-  { id: 6, src: Mountain2, title: 'Train',        location: 'Japan',                  span: 2 },
-  { id: 7, src: Mountain6, title: 'Train',        location: 'Japan',                  span: 2 },
-  { id: 5, src: Mountain5, title: 'Hedysaroides', location: 'Home',                   span: 2 },
+  { id: 1, src: Mountain,  title: 'Boat',  span: 2, album: 'General'},
+  { id: 2, src: Mountain1, title: 'Yamanaka',     span: 1,album: 'General' },
+  { id: 3, src: Mountain2, title: 'Deer',     span: 2,album: 'General' },
+  { id: 8, src: Aquascape1, title: 'My layout', span: 1, album: 'IAPLC' },
+   { id: 9, src: Aquascape2, title: 'My layout', span: 1, album: 'IAPLC' },
 ];
-
-const PhotographyGrid = () => (
+ 
+const PhotographyGrid = ({ album }) => {
+  // No subheader selected means show every photo
+  const shown = album ? photos.filter((p) => p.album === album) : photos;
+ 
+  return (
   <>
     <style>{photoStyles}</style>
+    {shown.length === 0 && (
+      <p style={{ textAlign: 'center', color: '#999' }}>{album} photos coming soon.</p>
+    )}
     <div className="masonry">
-      {photos.map((photo) => (
+      {shown.map((photo) => (
         <div
           key={photo.id}
           className={`masonry__item${photo.span === 2 ? ' masonry__item--tall' : ''}`}
@@ -171,33 +217,21 @@ const PhotographyGrid = () => (
       ))}
     </div>
   </>
-);
-
-// ─── WorkSection (Projects + Photography unified) ─────────────────────────────
-const workStyles = `
+  );
+};
+ 
+// ─── GallerySection (Design or Photography) ─────────────────────────────
+const galleryStyles = `
   @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Poppins:wght@300;400;500&display=swap');
-
+ 
   .projects-section { padding: 80px 0 100px; background: #fff; }
-  .projects-section__header { max-width: 1200px; margin: 0 auto 40px; padding: 0 32px; }
-  .projects-section__label { font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
-    color: #999; font-family: 'Poppins', sans-serif; font-weight: 500; margin-bottom: 12px; }
-  .projects-section__title { font-family: 'Playfair Display', Georgia, serif;
-    font-size: clamp(2rem, 4vw, 3rem); font-weight: 400; color: #111; line-height: 1.15; margin: 0; }
-
-  .filter-bar { max-width: 1200px; margin: 0 auto 48px; padding: 0 32px; display: flex; gap: 8px; }
-  .filter-bubble { padding: 8px 20px; border-radius: 999px; border: 1.5px solid #ddd;
-    background: transparent; font-size: 13px; font-family: 'Poppins', sans-serif;
-    font-weight: 500; color: #888; cursor: pointer; transition: all 0.2s ease; line-height: 1; }
-  .filter-bubble:hover { border-color: #111; color: #111; }
-  .filter-bubble.active { background: #111; border-color: #111; color: #fff; }
-
   .projects-grid { max-width: 1200px; margin: 0 auto; padding: 0 32px; display: grid;
     grid-template-columns: repeat(12, 1fr); gap: 24px; align-items: start; }
   .projects-grid .project-card:nth-child(1) { grid-column: span 7; }
   .projects-grid .project-card:nth-child(2) { grid-column: span 5; margin-top: 80px; }
   .projects-grid .project-card:nth-child(3) { grid-column: span 4; }
   .projects-grid .project-card:nth-child(4) { grid-column: span 8; margin-top: -40px; }
-
+ 
   .project-card { display: block; cursor: pointer; }
   .project-card__image-wrap { width: 100%; border-radius: 12px; overflow: hidden;
     background: #f0efec; aspect-ratio: 4 / 3; position: relative; display: flex;
@@ -214,7 +248,7 @@ const workStyles = `
     color: #111; line-height: 1.4; margin: 6px 0 0; }
   .project-card__subtitle { font-family: 'Poppins', sans-serif; font-size: 13px; color: #999;
     font-weight: 400; margin: 2px 0 0; }
-
+ 
   @media (max-width: 900px) {
     .projects-grid { grid-template-columns: repeat(2, 1fr); }
     .projects-grid .project-card:nth-child(n) { grid-column: span 1; margin-top: 0; }
@@ -224,54 +258,29 @@ const workStyles = `
     .projects-grid .project-card:nth-child(n) { grid-column: span 1; }
   }
 `;
-
-const WorkSection = ({ projects }) => {
-  const [activeFilter, setActiveFilter] = useState('All');
-
-  const filteredProjects = activeFilter === 'Photography'
-    ? []
-    : activeFilter === 'All'
-      ? projects
-      : projects.filter(p => p.category === activeFilter);
-
-  return (
-    <section id="work" className="projects-section">
-      <style>{workStyles}</style>
-
-      <div className="projects-section__header">
-        <p className="projects-section__label">Selected Work</p>
-        <h2 className="projects-section__title"></h2>
-      </div>
-
-      <div className="filter-bar">
-        {['All', 'Design', 'Photography'].map(f => (
-          <button
-            key={f}
-            className={`filter-bubble${activeFilter === f ? ' active' : ''}`}
-            onClick={() => setActiveFilter(f)}
-          >
-            {f}
-          </button>
-        ))}
-      </div>
-
-      {activeFilter === 'Photography' ? (
-        <PhotographyGrid />
-      ) : (
-        <div className="projects-grid">
-          {filteredProjects.map((project) => (
+ 
+const GallerySection = ({ projects, category, album }) => (
+  <section id="gallery" className="projects-section">
+    <style>{galleryStyles}</style>
+ 
+    {category === 'Photography' ? (
+      <PhotographyGrid album={album} />
+    ) : (
+      <div className="projects-grid">
+        {projects
+          .filter((p) => p.category === category)
+          .map((project) => (
             <ProjectCard key={project.id} project={project} />
           ))}
-        </div>
-      )}
-    </section>
-  );
-};
-
+      </div>
+    )}
+  </section>
+);
+ 
 // ─── AboutSection ─────────────────────────────────────────────────────────────
 const AboutSection = () => {
   const textStyle = { lineHeight: '1.6', color: '#666', marginBottom: '16px' };
-
+ 
   return (
     <section id="about" style={{ padding: '80px 0', backgroundColor: '#f8f9fa' }}>
       <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 24px' }}>
@@ -298,12 +307,12 @@ const AboutSection = () => {
     </section>
   );
 };
-
+ 
 // ─── ContactSection ───────────────────────────────────────────────────────────
 const ContactSection = () => {
   const labelStyle = { fontWeight: '600', marginBottom: '8px', color: '#1a1a1a' };
   const linkStyle = { color: '#666', textDecoration: 'none', transition: 'color 0.3s ease' };
-
+ 
   return (
     <section id="contact" style={{ padding: '80px 0', backgroundColor: 'white', textAlign: 'center' }}>
       <div style={{ maxWidth: '800px', margin: '0 auto', padding: '0 24px' }}>
@@ -327,7 +336,7 @@ const ContactSection = () => {
     </section>
   );
 };
-
+ 
 // ─── Portfolio (Main App) ─────────────────────────────────────────────────────
 const projects = [
   {
@@ -351,7 +360,7 @@ const projects = [
     category: "Design"
   }
 ];
-
+ 
 const globalStyles = `
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
@@ -368,19 +377,31 @@ const globalStyles = `
     .grid-responsive { grid-template-columns: 1fr !important; }
   }
 `;
-
-const Portfolio = () => (
-  <>
-    <style>{globalStyles}</style>
-    <div className="test">
-      <Sidebar />
-      <main className="page-content">
-        <WorkSection projects={projects} />
-        <AboutSection />
-        <ContactSection />
-      </main>
-    </div>
-  </>
-);
-
+ 
+const Portfolio = () => {
+  const [category, setCategory] = useState('Design');
+  const [album, setAlbum] = useState(null);
+ 
+  return (
+    <>
+      <style>{globalStyles}</style>
+      <div className="test">
+        <Sidebar
+          category={category}
+          onSelect={setCategory}
+          album={album}
+          onSelectAlbum={setAlbum}
+        />
+        <main className="page-content">
+          <GallerySection projects={projects} category={category} album={album} />
+          <AboutSection />
+          <ContactSection />
+        </main>
+      </div>
+    </>
+  );
+};
+ 
 export default Portfolio;
+ 
+
